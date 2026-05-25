@@ -15,7 +15,7 @@ import pyperclip
 APP_NAME    = "JAMYUN2"
 PASSWORD    = "jamyun2"
 MY_NICKNAME  = "JAMYUN2"
-TRIGGER_USER = "여기에닉네임"  # b [채팅] 트리거를 사용할 특정 유저
+TRIGGER_USER = "RuleofArt"  # b [채팅] 트리거를 사용할 특정 유저
 POLL_DELAY   = 0.05   # 로그 폴링 간격 (초)
 TYPE_DELAY   = 0.05   # 키 입력 전 대기 (초)
 
