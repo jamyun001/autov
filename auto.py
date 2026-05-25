@@ -14,9 +14,10 @@ import pyperclip
 # =========================
 APP_NAME    = "JAMYUN2"
 PASSWORD    = "jamyun2"
-MY_NICKNAME = "JAMYUN2"
-POLL_DELAY  = 0.05   # 로그 폴링 간격 (초)
-TYPE_DELAY  = 0.05   # 키 입력 전 대기 (초)
+MY_NICKNAME  = "JAMYUN2"
+TRIGGER_USER = "여기에닉네임"  # b [채팅] 트리거를 사용할 특정 유저
+POLL_DELAY   = 0.05   # 로그 폴링 간격 (초)
+TYPE_DELAY   = 0.05   # 키 입력 전 대기 (초)
 
 # =========================
 # 설정 파일 경로
@@ -306,16 +307,22 @@ class App(ctk.CTk):
         username = m.group(1)
         message  = m.group(2)
 
-        # JAMYUN2 가 아닌 유저 채팅은 완전히 무시
-        if username.lower() != MY_NICKNAME.lower():
-            return
+        # 트리거 규칙:
+        #   JAMYUN2      → "a [내용]" 으로 채팅 시 따라쓰기
+        #   TRIGGER_USER → "b [내용]" 으로 채팅 시 따라쓰기
+        name_lower = username.lower()
 
-        # JAMYUN2 채팅 중 "a [내용]" 형식만 처리
-        # 첫 단어가 정확히 "a" 일 때만 뒤 내용 따라쓰기
+        if name_lower == MY_NICKNAME.lower():
+            trigger = "a"
+        elif name_lower == TRIGGER_USER.lower():
+            trigger = "b"
+        else:
+            return  # 관계없는 유저 무시
+
         parts = message.split(" ", 1)
-        if parts[0] != "a":          # 트리거 단어가 "a" 가 아니면 무시
+        if parts[0] != trigger:   # 트리거 단어 불일치
             return
-        if len(parts) < 2:           # "a" 만 있고 내용 없으면 무시
+        if len(parts) < 2:        # 내용 없음
             return
 
         follow_text = parts[1].strip()
@@ -327,7 +334,7 @@ class App(ctk.CTk):
             return
         self.last_chat = full_text
 
-        self.log(f"[트리거] 따라쓰기: {follow_text}")
+        self.log(f"[트리거:{trigger}] {username} → {follow_text}")
         self._safe_type(follow_text)
 
     def _safe_type(self, text: str):
